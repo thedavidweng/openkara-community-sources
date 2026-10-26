@@ -1,0 +1,39 @@
+{
+  "name": "@openkara-community/source-youtube",
+  "version": "0.1.0",
+  "description": "YouTube source for OpenKara, powered by yt-dlp",
+  "type": "module",
+  "main": "index.js",
+  "files": [
+    "index.js",
+    "lib/"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/openkara-community/sources",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/openkara-community/sources.git",
+    "directory": "packages/source-youtube"
+  },
+  "keywords": [
+    "openkara",
+    "openkara-source"
+  ],
+  "engines": {
+    "bun": ">=1.1"
+  },
+  "openkara": {
+    "apiVersion": 1,
+    "id": "youtube",
+    "name": {
+      "en": "YouTube",
+      "zh-CN": "YouTube",
+      "zh-TW": "YouTube",
+      "ja": "YouTube"
+    },
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjIuNSIgeT0iNSIgd2lkdGg9IjE5IiBoZWlnaHQ9IjE0IiByeD0iMyIvPjxwYXRoIGQ9Ik0xMCA5LjV2NWw0LjUtMi41eiIvPjwvc3ZnPg==",
+    "capabilities": [
+      "search"
+    ]
+  }
+}

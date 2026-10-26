@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "netease",
+      "package": "@openkara-community/source-netease",
+      "name": {
+        "en": "NetEase Cloud Music",
+        "zh-CN": "网易云音乐",
+        "zh-TW": "網易雲音樂",
+        "ja": "NetEase Cloud Music"
+      },
+      "summary": {
+        "en": "Search NetEase Cloud Music and import songs and playlists. Sign in to reach your liked songs and higher quality.",
+        "zh-CN": "搜索网易云音乐，导入歌曲和歌单。登录后可浏览我喜欢的音乐并获取更高音质。",
+        "zh-TW": "搜尋網易雲音樂，匯入歌曲和歌單。登入後可瀏覽我喜歡的音樂並取得更高音質。",
+        "ja": "NetEase Cloud Music で検索し、曲やプレイリストを取り込みます。サインインするとお気に入りと高音質を利用できます。"
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjEwIi8+PHBhdGggZD0iTTEwIDE2LjVWOGw2LTEuNSIvPjxjaXJjbGUgY3g9IjguNSIgY3k9IjE2LjUiIHI9IjEuNSIvPjwvc3ZnPg==",
+      "homepage": "https://github.com/openkara-community/sources/tree/main/packages/source-netease"
+    },
+    {
+      "id": "youtube",
+      "package": "@openkara-community/source-youtube",
+      "name": {
+        "en": "YouTube",
+        "zh-CN": "YouTube",
+        "zh-TW": "YouTube",
+        "ja": "YouTube"
+      },
+      "summary": {
+        "en": "Search YouTube or paste a video link and import the audio. Uses yt-dlp, downloaded on first use.",
+        "zh-CN": "搜索 YouTube 或粘贴视频链接并导入音频。首次使用时自动下载 yt-dlp。",
+        "zh-TW": "搜尋 YouTube 或貼上影片連結並匯入音訊。首次使用時自動下載 yt-dlp。",
+        "ja": "YouTube を検索するか動画リンクを貼り付けて音声を取り込みます。初回使用時に yt-dlp をダウンロードします。"
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjIuNSIgeT0iNSIgd2lkdGg9IjE5IiBoZWlnaHQ9IjE0IiByeD0iMyIvPjxwYXRoIGQ9Ik0xMCA5LjV2NWw0LjUtMi41eiIvPjwvc3ZnPg==",
+      "homepage": "https://github.com/openkara-community/sources/tree/main/packages/source-youtube"
+    }
+  ]
+}
