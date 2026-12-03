@@ -11,7 +11,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const DEFAULT_HOST = "/Users/david/Development/OpenKara/src-tauri/src/sources/host.mjs";
+const repoRoot = path.resolve(import.meta.dir, "..");
+const DEFAULT_HOST = path.resolve(repoRoot, "../OpenKara/src-tauri/src/sources/host.mjs");
 const [packageArg, fn, argsJson = "{}"] = process.argv.slice(2);
 
 if (!packageArg || !fn) {
@@ -32,7 +33,6 @@ if (manifest?.apiVersion !== 1 || !manifest.id) {
   process.exit(2);
 }
 
-const repoRoot = path.resolve(import.meta.dir, "..");
 const dataDir = path.resolve(process.env.OPENKARA_DATA_DIR ?? path.join(repoRoot, ".data", manifest.id));
 const args = { locale: process.env.OPENKARA_LOCALE ?? "en", ...JSON.parse(argsJson) };
 

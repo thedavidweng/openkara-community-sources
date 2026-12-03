@@ -134,7 +134,7 @@ bun scripts/try.mjs packages/source-youtube resolve \
 
 | Variable            | Default                                                      |
 | ------------------- | ------------------------------------------------------------ |
-| `OPENKARA_HOST`     | `/Users/david/Development/OpenKara/src-tauri/src/sources/host.mjs` |
+| `OPENKARA_HOST`     | `../OpenKara/src-tauri/src/sources/host.mjs` |
 | `OPENKARA_DATA_DIR` | `.data/<source id>` in this repository                       |
 | `OPENKARA_LOCALE`   | `en`; used when the JSON args have no `locale`               |
 
