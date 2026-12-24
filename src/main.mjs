@@ -13,7 +13,7 @@ async function files(params) {
       format: "json",
       formatversion: 2,
       prop: "videoinfo", // the API's name for it, also for audio
-      viprop: "url|size|extmetadata|derivatives",
+      viprop: "url|mime|size|extmetadata|derivatives",
       viextmetadatafilter: "Artist",
       ...params,
     })}`,
@@ -24,7 +24,8 @@ async function files(params) {
   return body.query?.pages.filter((page) => page.videoinfo) ?? [];
 }
 
-const plain = (html) => html.replace(/<[^>]*>/g, "").trim();
+const ENTITIES = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#039;": "'" };
+const plain = (html) => html.replace(/<[^>]*>/g, "").replace(/&(amp|lt|gt|quot|#039);/g, (entity) => ENTITIES[entity]).trim();
 
 // One place turns what the service answers into a track.
 function toTrack({ pageid, title, videoinfo: [info] }) {
@@ -70,7 +71,9 @@ export default defineSource(manifest, {
     const [file] = await files({ pageids: id });
     if (!file) fail("not_found");
     const [info] = file.videoinfo;
-    const mp3 = info.derivatives.find((derivative) => derivative.type === "audio/mpeg");
+    // Either the upload itself or a copy that Commons made of it.
+    const copies = [{ src: info.url, type: info.mime }, ...info.derivatives];
+    const mp3 = copies.find((copy) => copy.type === "audio/mpeg");
     const [url] = mediaUrls([mp3?.src]);
     if (!url) return refuse("no_media", "Wikimedia Commons has no MP3 of this recording.");
     return {
@@ -83,7 +86,7 @@ export default defineSource(manifest, {
         file_extension: "mp3",
         size_bytes: null,
         duration_ms: Math.round(info.duration * 1000),
-        bit_rate: mp3.bandwidth,
+        bit_rate: mp3.bandwidth ?? null,
       },
     };
   },

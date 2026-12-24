@@ -35,6 +35,10 @@ jobs:
   release:
     if: github.ref_type == 'tag'
     needs: test
+    # One at a time: each release adds itself to the registry of the one before.
+    concurrency:
+      group: release
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -54,7 +58,7 @@ jobs:
       # Earlier versions stay listed, for those with an older OpenKara.
       - name: Get the registry of the latest release
         run: |
-          latest="$(gh release list --limit 1 --json tagName --jq '.[].tagName')"
+          latest="$(gh release list --limit 1 --exclude-drafts --json tagName --jq '.[].tagName')"
           if [ -n "$latest" ]; then
             gh release download "$latest" --pattern registry.json --dir previous
             echo "PREVIOUS=previous/registry.json" >> "$GITHUB_ENV"

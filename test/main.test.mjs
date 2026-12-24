@@ -10,7 +10,9 @@ const recording = {
   videoinfo: [
     {
       duration: 12.5,
-      extmetadata: { Artist: { value: '<a href="/wiki/Bach">J. S. Bach</a>' } },
+      extmetadata: { Artist: { value: '<a href="/wiki/Bach">J. S. Bach &amp; sons</a>' } },
+      url: "https://upload.wikimedia.org/air.ogg",
+      mime: "application/ogg",
       derivatives: [{ src: "https://upload.wikimedia.org/air.mp3", type: "audio/mpeg", bandwidth: 128000 }],
     },
   ],
@@ -20,7 +22,7 @@ const answering = (body) => loadSource(".", { respond: () => ({ body }) });
 test("search lists recordings as tracks", async () => {
   const source = await answering({ query: { pages: [recording] } });
   assert.deepEqual(await source.call("search", { query: "bach", cursor: null }), {
-    items: [{ id: "7", title: "Air on the G String", artists: ["J. S. Bach"], album: null, duration_ms: 12500, artwork: null, refusal: null }],
+    items: [{ id: "7", title: "Air on the G String", artists: ["J. S. Bach & sons"], album: null, duration_ms: 12500, artwork: null, refusal: null }],
     next_cursor: null,
   });
 });
@@ -40,5 +42,7 @@ test("a recording resolves to its MP3, or says why not", async () => {
   const play = async (page) => (await answering({ query: { pages: [page] } })).call("media.resolve", { track_id: "7", purpose: "preview" });
   assert.equal((await play(recording)).media.url, "https://upload.wikimedia.org/air.mp3");
   const [info] = recording.videoinfo;
+  const upload = { ...info, url: "https://upload.wikimedia.org/air.mp3?original", mime: "audio/mpeg", derivatives: [] };
+  assert.equal((await play({ ...recording, videoinfo: [upload] })).media.url, upload.url);
   assert.equal((await play({ ...recording, videoinfo: [{ ...info, derivatives: [] }] })).refusal.reason, "no_media");
 });
