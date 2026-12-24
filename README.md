@@ -27,6 +27,8 @@ To see it run, open **Settings > Online Sources > Discover > Source registries**
    npm test                                                               # canned answers, no network
    ```
 
+   The example often gets `rate_limited` from Wikimedia, whose search is busy at times. Run it again.
+
 ## What a source can do
 
 Write the methods your service has, and list their capabilities in `manifest.json`. The build tells you when the two do not match.
@@ -46,6 +48,8 @@ Write the methods your service has, and list their capabilities in `manifest.jso
 Your editor shows the exact shapes, from [the kit's types](https://github.com/thedavidweng/openkara-sources/blob/main/kit/index.d.ts). A source runs in a sandbox: there is no `fetch`, `URL` or `Buffer`, only the language, the helpers of `openkara-source-kit` and the `openkara` global with requests, crypto, encodings and storage. npm packages work if they need nothing else. You can split `src/` into as many files as you like.
 
 When something goes wrong, say so instead of returning an empty list. `fail("rate_limited")`, `fail("not_found")` and the like tell OpenKara what to do next. When a track cannot be played in full, return `refuse("no_play_rights", "…")` with a sentence for the listener.
+
+OpenKara downloads the audio itself. If the service checks the `User-Agent`, `Referer` or `Cookie` there, return them in `media.headers`.
 
 ## Sign-in
 
@@ -105,7 +109,7 @@ The [official sources](https://github.com/thedavidweng/openkara-sources/tree/mai
 npm run dev
 ```
 
-Add the address it prints, `http://127.0.0.1:43110/registry.json`, as a registry and install your source. After a change, choose **Check for updates** in **Discover** and update it.
+Add the address it prints, `http://127.0.0.1:43110/registry.json`, as a registry and install your source. After a change, choose **Check for updates** in **Discover** and update it. Play a song too: a URL that resolves can still refuse the download.
 
 ## Release
 

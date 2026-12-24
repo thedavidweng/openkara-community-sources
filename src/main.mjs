@@ -2,6 +2,8 @@ import { defineSource, fail, mediaUrls, numberFrom, query, refuse, request } fro
 import manifest from "../manifest.json" with { type: "json" };
 
 const API = "https://commons.wikimedia.org/w/api.php";
+// Wikimedia wants every request, downloads included, to name its client and a contact.
+const HEADERS = { "User-Agent": `${manifest.source_id}/${manifest.version} (https://github.com/thedavidweng/openkara-source-template)` };
 const PAGE_SIZE = 20;
 const TRACK_ID = /^[1-9][0-9]{0,9}$/;
 
@@ -17,7 +19,7 @@ async function files(params) {
       viextmetadatafilter: "Artist",
       ...params,
     })}`,
-    { headers: { "user-agent": `${manifest.source_id}/${manifest.version}` } },
+    { headers: HEADERS },
   );
   // Many services answer 200 for errors too. Say so, or it looks like an empty list.
   if (body.error) fail(/busy|limit/.test(body.error.code) ? "rate_limited" : "internal", body.error.info);
@@ -80,7 +82,7 @@ export default defineSource(manifest, {
       kind: "media",
       media: {
         url,
-        headers: {},
+        headers: HEADERS, // OpenKara sends these when it downloads the URL.
         expires_at: null,
         content_type: "audio/mpeg",
         file_extension: "mp3",

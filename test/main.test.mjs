@@ -40,7 +40,9 @@ test("tracks that are gone are reported as missing", async () => {
 
 test("a recording resolves to its MP3, or says why not", async () => {
   const play = async (page) => (await answering({ query: { pages: [page] } })).call("media.resolve", { track_id: "7", purpose: "preview" });
-  assert.equal((await play(recording)).media.url, "https://upload.wikimedia.org/air.mp3");
+  const { media } = await play(recording);
+  assert.equal(media.url, "https://upload.wikimedia.org/air.mp3");
+  assert.match(media.headers["User-Agent"], /^wikimedia-commons/);
   const [info] = recording.videoinfo;
   const upload = { ...info, url: "https://upload.wikimedia.org/air.mp3?original", mime: "audio/mpeg", derivatives: [] };
   assert.equal((await play({ ...recording, videoinfo: [upload] })).media.url, upload.url);
