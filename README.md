@@ -1,202 +1,130 @@
-# OpenKara Community Sources
+# OpenKara source template
 
-Status: local Bun-host prototype for source API v1. The current published
-OpenKara source ecosystem uses a Node host and a different contract. The
-examples and integration harness below describe this prototype's Bun
-contract; they require a compatible historical host supplied through
-`OPENKARA_HOST`. They do not establish compatibility with current OpenKara.
-Unit tests and JSDoc type checks run locally; live service access and
-integration with a compatible host still require separate validation.
+A working Streaming Source for [OpenKara](https://github.com/thedavidweng/openkara) to start your own from. It searches and plays the recordings on Wikimedia Commons, in about 100 lines and without an account.
 
-Music-source plugins for [OpenKara](https://github.com/thedavidweng/OpenKara).
-OpenKara core contains no code for any music service. Each service is a
-**Community Source**: a small npm package that OpenKara installs and runs
-under Bun when the user turns the source on in Settings.
+To see it run, open **Settings > Online Sources > Discover > Source registries** in OpenKara 0.29 or later, choose **Add registry**, enter `thedavidweng/openkara-source-template` and install **Wikimedia Commons**.
 
-This repository holds:
+## Start
 
-| Path                       | Purpose                                                        |
-| -------------------------- | -------------------------------------------------------------- |
-| `registry.json`            | The list of sources that OpenKara shows in Settings            |
-| `packages/source-netease/` | `@openkara-community/source-netease`: NetEase Cloud Music      |
-| `packages/source-youtube/` | `@openkara-community/source-youtube`: YouTube, through yt-dlp  |
-| `types/index.d.ts`         | Types for plugin authors (`SourcePlugin`, `Track`, and others) |
-| `scripts/try.mjs`          | Calls a plugin through the real OpenKara host                  |
+1. Choose **Use this template** on GitHub and clone your new repository. You need Node 24 or later.
+2. Change `manifest.json`:
 
-The binding specification is OpenKara's
-[`docs/references/contracts/sources.md`](https://github.com/thedavidweng/OpenKara/blob/main/docs/references/contracts/sources.md).
-If this README and the contract disagree, the contract is correct.
+   | Field | What to write |
+   | --- | --- |
+   | `package_id` | `io.github.<you>.<service>`. It identifies your source for good, so choose it before the first release. |
+   | `source_id` | A short id for the service, such as `example-music` |
+   | `name`, `description` | What listeners see |
+   | `resource_origins` | Where the source sends requests and gets artwork, such as `https://api.example.com` |
+   | `media_origins` | Where the audio is |
 
-## Requirements
-
-- [Bun](https://bun.sh) 1.1 or later. OpenKara runs plugins under its own
-  pinned Bun, so do not depend on Node-only APIs.
-- An OpenKara checkout, for `scripts/try.mjs`.
-
-```sh
-bun install
-bun test            # unit tests, no network
-bun run typecheck   # JSDoc types against types/index.d.ts
-bun run check       # both
-```
-
-## How a source works
-
-A source is an ES module package. `package.json` has an `openkara` manifest:
-
-```json
-{
-  "name": "@openkara-community/source-example",
-  "version": "0.1.0",
-  "type": "module",
-  "main": "index.js",
-  "openkara": {
-    "apiVersion": 1,
-    "id": "example",
-    "name": { "en": "Example" },
-    "capabilities": ["search"]
-  }
-}
-```
-
-The default export is a plugin object, or a function that takes a
-`SourceContext` and returns one:
-
-```js
-/** @param {import("../../types/index.js").SourceContext} ctx */
-export default function example(ctx) {
-  return {
-    async search({ session, query, page, locale }) {
-      return { tracks: [], hasMore: false };
-    },
-    async resolve({ session, track, dir, locale }) {
-      return { url: "https://…/song.mp3", ext: "mp3" };
-    },
-  };
-}
-```
-
-Rules that every source must follow:
-
-- Every method is async and takes one object argument. Every call also
-  receives `locale`, the OpenKara UI language (for example `zh-CN`).
-- Localize every message and badge that the user sees: `note`, sign-in
-  messages, and error messages. Each package has a small `lib/i18n.js`
-  (exact locale, then base language, then `en`) and a `lib/messages.js`
-  table with at least `en`, `zh-CN`, `zh-TW`, and `ja`.
-- A result of `search`, `collectionTracks`, or `resolve` may include
-  `session` when the service rotated a cookie. OpenKara then replaces the
-  saved session. `collections` returns an array, so it cannot carry one.
-- Throw an `Error` with a `code`: `auth_required`, `session_expired`,
-  `refused` (with a message that tells the user why), or `network`. Any
-  other code is an internal failure.
-- Never return a trial or preview clip. Throw `refused` instead.
-- `coverUrl` and `url` must be `https`. `ext` is one of mp3, flac, m4a, aac,
-  ogg, opus, or wav.
-- Never log cookies, tokens, or other secrets. Use `ctx.log` only for
-  diagnostics.
-- Write files only in `ctx.dataDir` (persistent) or the `dir` that
-  `resolve` receives (one download).
-- Do not write to stdout. The host redirects `console` to stderr.
-
-## Add a source
-
-1. Copy `packages/source-youtube/` to `packages/source-<id>/` and change the
-   package name to `@openkara-community/source-<id>`.
-2. Edit the `openkara` manifest. `id` must match
-   `^[a-z0-9][a-z0-9-]{0,31}$`.
-3. Implement the methods that your capabilities need. Keep the code in small
-   modules under `lib/` and inject `fetch` or the process runner so tests can
-   mock them.
-4. Add unit tests under `test/*.test.js`. Put checks that need the network
-   in `test/live.smoke.js`; `bun test` does not run them.
-5. Add an entry to `registry.json` with `name` and `summary` in at least
-   `en`, `zh-CN`, `zh-TW`, and `ja`. An icon is optional and must be a
-   `data:image/` URI. Use a simple original glyph, not a service logo.
-6. Run `bun run check` and try the source through the host (next section).
-
-## Test locally
-
-`scripts/try.mjs` starts OpenKara's `host.mjs`, sends one call over the
-JSON-lines protocol, and prints the result. Your plugin runs exactly as it
-runs inside OpenKara.
-
-```sh
-bun scripts/try.mjs <packageDir> <fn> '<json args>'
-
-bun scripts/try.mjs packages/source-netease search '{"session":null,"query":"晴天","page":0}'
-bun scripts/try.mjs packages/source-netease search '{"session":null,"query":"晴天","page":0,"locale":"zh-CN"}'
-bun scripts/try.mjs packages/source-netease signIn '{"method":"qr"}'
-bun scripts/try.mjs packages/source-youtube search '{"session":null,"query":"karaoke","page":0}'
-bun scripts/try.mjs packages/source-youtube resolve \
-  '{"session":null,"track":{"id":"jNQXAC9IVRw","title":"Me at the zoo","artists":["jawed"]},"dir":"/tmp"}'
-```
-
-| Variable            | Default                                                      |
-| ------------------- | ------------------------------------------------------------ |
-| `OPENKARA_HOST`     | `../OpenKara/src-tauri/src/sources/host.mjs` |
-| `OPENKARA_DATA_DIR` | `.data/<source id>` in this repository                       |
-| `OPENKARA_LOCALE`   | `en`; used when the JSON args have no `locale`               |
-
-The live smoke checks call the real services:
-
-```sh
-bun run smoke:netease
-bun run smoke:youtube
-```
-
-## Install into OpenKara
-
-In OpenKara, open Settings and install a source by one of these specs:
-
-- A registry id, for example `netease`. OpenKara looks up the package in
-  `registry.json`.
-- An npm package name, for example `@openkara-community/source-netease`.
-- An absolute folder path, for example
-  `/path/to/openkara-community-sources/packages/source-netease`. Use this
-  while you develop a source. Run `bun install` in this repository first so
-  that dependencies such as `qrcode` resolve from the folder.
-
-## Sources
-
-### NetEase Cloud Music (`netease`)
-
-- Search, liked songs, and playlists.
-- Sign in with a QR code from the NetEase Cloud Music app, or paste a
-  `MUSIC_U` cookie. The session holds `musicU` and `csrf` only. When
-  NetEase sends a new `MUSIC_U` or `__csrf` during a signed-in call, the
-  result returns the updated `session`.
-- Downloads the best quality that the account may play (lossless for signed
-  in users when available, otherwise 320 kbps or standard). VIP-only songs,
-  paid albums, and 30-second trial clips are refused, not imported.
-- Region restrictions apply. Outside mainland China many songs report no
-  rights; they are shown with `available: false`.
-
-### YouTube (`youtube`)
-
-- Search, or paste a `youtube.com`, `youtu.be`, or `music.youtube.com` link.
-- Downloads the standalone yt-dlp build from the yt-dlp GitHub releases into
-  `ctx.dataDir/bin/` on first use and refreshes it weekly. Set
-  `OPENKARA_YTDLP` to use an existing binary instead.
-- Downloads the best audio-only stream (M4A when available) without ffmpeg.
-
-## Publish (maintainers)
-
-1. Bump `version` in the package's `package.json`.
-2. Run `bun run check`, then the live smoke for the package.
-3. Commit with a Conventional Commit message, for example
-   `feat(netease): support album collections`.
-4. Publish from the package folder:
+   OpenKara blocks every other origin and shows these to listeners before they install.
+3. Replace what is in `src/main.mjs`, and try it:
 
    ```sh
-   cd packages/source-netease
-   npm publish --access public
+   npm install
+   npm run call search '{"query": "bach"}'                                # the real service
+   npm run call media.resolve '{"track_id": "123", "purpose": "preview"}'
+   npm test                                                               # canned answers, no network
    ```
 
-5. If you added or renamed a source, update `registry.json` and ask the
-   OpenKara maintainers to refresh the fallback copy that the app embeds.
+## What a source can do
+
+Write the methods your service has, and list their capabilities in `manifest.json`. The build tells you when the two do not match.
+
+| Capability | Method | Returns |
+| --- | --- | --- |
+| `search` | `search({ query, cursor })` | a page of tracks |
+| `track_details` | `tracks.get({ track_ids })` | tracks, and the ids that are gone |
+| `preview`, `import` | `media.resolve({ track_id, purpose })` | the audio URL, or why there is none |
+| `lyrics` | `lyrics.get({ track_id })` | LRC or word-timed TTML, or null |
+| `playlists` | `playlists({ cursor })` | a page of playlists |
+| `playlist_tracks` | `playlist.tracks({ playlist_id, cursor })` | a playlist and a page of its tracks |
+| `liked_tracks` | `liked_tracks({ cursor })` | a page of tracks |
+| `like_tracks` | `tracks.like({ track_id, liked })` | the new state |
+| `similar_tracks` | `similar_tracks({ track_id, cursor })` | a page of tracks |
+
+Your editor shows the exact shapes, from [the kit's types](https://github.com/thedavidweng/openkara-sources/blob/main/kit/index.d.ts). A source runs in a sandbox: there is no `fetch`, `URL` or `Buffer`, only the language, the helpers of `openkara-source-kit` and the `openkara` global with requests, crypto, encodings and storage. npm packages work if they need nothing else. You can split `src/` into as many files as you like.
+
+When something goes wrong, say so instead of returning an empty list. `fail("rate_limited")`, `fail("not_found")` and the like tell OpenKara what to do next. When a track cannot be played in full, return `refuse("no_play_rights", "…")` with a sentence for the listener.
+
+## Sign-in
+
+For a service with accounts, name the methods that need one and add `signIn`. The kit handles the rest: the challenge, its expiry, the session and signing out. OpenKara keeps the credentials in the system keychain.
+
+**On the service's website.** OpenKara opens the page and hands you the cookies you name.
+
+```json
+"authentication": {
+  "flow": "web",
+  "sign_in_url": "https://www.example.com/login",
+  "navigation_origins": ["https://www.example.com"],
+  "cookie_names": ["session"]
+},
+"requires_authentication": ["playlists", "media.resolve"]
+```
+
+```js
+export default defineSource(manifest, {
+  signIn: {
+    // Runs after a sign-in and each time OpenKara starts the source.
+    async verify(credentials) {
+      const me = await request(`${API}/me`, { headers: { cookie: `session=${credentials.session}` } });
+      if (!me.id) fail("session_expired");
+      return { account: { id: me.id, display_name: me.name } };
+    },
+  },
+
+  async playlists() {
+    const headers = { cookie: `session=${session.credentials.session}` }; // `session` is from the kit
+    // …
+  },
+});
+```
+
+**With a QR code or a text code.** Write `"authentication": { "flow": "plugin", "presentations": ["qr"] }` and add two functions next to `verify`:
+
+```js
+async start() {
+  const { url, key } = await request(`${API}/qr`);
+  return { presentation: { kind: "qr", content: url, text: "Scan the code with the Example app." }, expires_in_ms: 180_000, state: key };
+},
+// Asked every two seconds. Returns "pending", "expired" or the credentials.
+async poll(key) {
+  const answer = await request(`${API}/qr/${key}`);
+  return answer.confirmed ? { session: answer.session } : "pending";
+},
+```
+
+To call a method as a signed-in listener, put the credentials in `credentials.json`, which Git ignores: `npm run call playlists -- --credentials credentials.json`.
+
+The [official sources](https://github.com/thedavidweng/openkara-sources/tree/main/packages) are written the same way. QQ Music signs in on a website, Bilibili with a QR code.
+
+## Try it in OpenKara
+
+```sh
+npm run dev
+```
+
+Add the address it prints, `http://127.0.0.1:43110/registry.json`, as a registry and install your source. After a change, choose **Check for updates** in **Discover** and update it.
+
+## Release
+
+1. Set `version` in `manifest.json` and commit it.
+2. Push a tag with that version:
+
+   ```sh
+   git tag v1.0.0
+   git push origin main v1.0.0
+   ```
+
+GitHub Actions tests the source and creates the release, with the archive and the `registry.json` that OpenKara reads. Listeners add your source as `owner/repo`, or with a link:
+
+```
+openkara://add-registry?url=https%3A%2F%2Fgithub.com%2Fowner%2Frepo
+```
+
+Add the topic [`openkara-source`](https://github.com/topics/openkara-source) to your repository so that others find it. A released version cannot change, so every change needs a new one. When a version asks for more origins or capabilities, OpenKara asks the listener first.
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE). Each source talks to a third-party
-service; users are responsible for following that service's terms.
+AGPL-3.0-only, like the kit that is bundled into your source.

@@ -1,0 +1,13 @@
+{
+  "package_id": "io.github.thedavidweng.wikimedia-commons",
+  "source_id": "wikimedia-commons",
+  "version": "1.0.0",
+  "minimum_host_version": "0.28.0",
+  "name": "Wikimedia Commons",
+  "description": "Search the freely licensed recordings on Wikimedia Commons.",
+  "license": "AGPL-3.0-only",
+  "capabilities": ["search", "track_details", "preview", "import"],
+  "authentication": { "flow": "none" },
+  "resource_origins": ["https://commons.wikimedia.org"],
+  "media_origins": ["https://upload.wikimedia.org"]
+}
