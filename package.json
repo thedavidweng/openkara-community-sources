@@ -7,6 +7,6 @@
     "dev": "openkara-source dev"
   },
   "devDependencies": {
-    "openkara-source-kit": "https://github.com/thedavidweng/openkara-sources/releases/download/kit-v1.0.0/openkara-source-kit-1.0.0.tgz"
+    "openkara-source-kit": "https://github.com/thedavidweng/openkara-sources/releases/download/kit-v1.0.1/openkara-source-kit-1.0.1.tgz"
   }
 }
