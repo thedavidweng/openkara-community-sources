@@ -131,4 +131,4 @@ Add the topic [`openkara-source`](https://github.com/topics/openkara-source) to 
 
 ## License
 
-AGPL-3.0-only, like the kit that is bundled into your source.
+MIT, like the kit that is bundled into your source. You may release your own source under another license: name it in `manifest.json`.
