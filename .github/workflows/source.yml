@@ -1,0 +1,67 @@
+name: Source
+
+# Every push is tested. A tag such as v1.0.0 is also released, with the
+# registry.json that OpenKara reads.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm test
+      - run: npx openkara-source build
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: test
+    # One at a time: each release adds itself to the registry of the one before.
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the release
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci
+      # Earlier versions stay listed, for those with an older OpenKara.
+      - name: Get the registry of the latest release
+        run: |
+          latest="$(gh release list --limit 1 --exclude-drafts --json tagName --jq '.[].tagName')"
+          if [ -n "$latest" ]; then
+            gh release download "$latest" --pattern registry.json --dir previous
+            echo "PREVIOUS=previous/registry.json" >> "$GITHUB_ENV"
+          fi
+      - run: npx openkara-source release --repo "$GITHUB_REPOSITORY" --tag "$GITHUB_REF_NAME" ${PREVIOUS:+--registry "$PREVIOUS"}
+      - run: gh release create "$GITHUB_REF_NAME" dist/*.tar.gz dist/registry.json --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
